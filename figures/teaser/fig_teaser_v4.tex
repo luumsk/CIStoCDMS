@@ -9,11 +9,9 @@
 %               of converters are missed; 26% if every PV is lost, while AUC only 0.90 -> 0.84.
 % LAYOUT: two-row fork sharing the same real scan and the same six models; rows differ only in
 %         the number of periventricular lesions behind the bit. Right: cost on the cohort.
-% SOURCE: MRI: MSLesSeg test scan P2_T4, FLAIR slice 82, reference lesion 8 (51 voxels), missed by
-%             all 20 models (4 losses x 5 folds) while lesions 7 and 16 are found:
-%             SmallLesionMRI/results/periventricular/pv_lesions.csv (d_mm 3); image and position by
-%             make_mri_slice.py (mri_case.png, mri_pv.tex). Bottom row is the same lesion under the
-%             hypothesis that it is the only one (k = 1), as in the chapter's worst case.
+% SOURCE: MRI: icon (mri_icon.png), not a scan; lesion marks drawn on it; the cohort has no images. Top row: three periventricular
+%             lesions, one missed; bottom row: the same missed lesion as the only one (k = 1), as in the
+%             chapter's worst case.
 %         Cohort: 273 patients, 20 variables recorded clinically, no images:
 %             data/conversion_predictors_...csv. AUC 0.88-0.90: nested-CV mean fold AUC,
 %             results/nested_cv/<model>.json. PV #1: mean |SHAP|, results/nested_cv/shap_<model>.json.
@@ -23,28 +21,32 @@
 %             of the chapter, MSLesSeg 10.2-20.9%, 3D-MR-MS 80.0-83.3% (r_miss of the measured rows). 3D-MR-MS: group measured, 3D-MR-MS rows, 20.8-21.6, shown 21.
 %             Every PV lost: group sweep, r_miss = 1, 26.0; AUC 0.895 -> 0.842, shown rounded.
 \begin{tikzpicture}[cf/figure, x=1mm, y=1mm]
-  \input{mri_pv.tex}
-  \def\yT{35}\def\yB{11.5}\def\imh{22}
-  \pgfmathsetmacro{\imw}{\imh/\mriAspect}
+  \def\yT{35}\def\yB{11.5}\def\ims{19}
   \tikzset{chip/.style={rounded corners=2pt, line width=1pt, fill=white, font=\cfLabelFont\bfseries,
-                        inner xsep=3pt, inner ysep=2.5pt}}
+                        inner xsep=3pt, inner ysep=2.5pt},
+           les/.style={fill=cfMuted, draw=none},
+           found/.style={draw=cfOurs, line width=0.9pt},
+           missed/.style={draw=cfBad, line width=1pt, densely dashed}}
 
   % ---------------- header ----------------
   \node[cf/note, anchor=west, text=cfInk, inner sep=0pt] at (0,51.5) {\bfseries If PV came from segmentation};
-  \node[cf/note, anchor=west, inner sep=0pt] at (0,47.6) {MSLesSeg scan, measured};
+  \node[cf/note, anchor=west, inner sep=0pt] at (0,47.6) {MRI icon, no scans used};
   \node[cf/note, anchor=west, text=cfInk, inner sep=0pt] at (46,51.5)
     {\bfseries 273 CIS patients \textmd{\color{cfMuted}$\cdot$ PV recorded clinically, no images}};
   \draw[cfLine, line width=0.6pt, dash pattern=on 2pt off 1.5pt] (42.6,-0.5) -- (42.6,53);
 
-  % ---------------- the same real scan in both rows ----------------
+  % ---------------- MRI icon in both rows (no scans in this cohort) ----------------
   \foreach \r/\y in {T/\yT, B/\yB}{
-    \node[inner sep=0pt, anchor=west] (im\r) at (0,\y) {\includegraphics[height=\imh mm]{mri_case.png}};
-    \begin{scope}[shift={(im\r.south west)}, x=\imw mm, y=\imh mm]
-      \foreach \cx/\cy/\rr in \pvMiss{
-        \draw[cfBad, line width=1pt, densely dashed] (\cx,\cy) circle ({max(\rr*\imw,2.3)*1mm});
-      }
+    \node[inner sep=0pt, anchor=west] (im\r) at (0,\y) {\includegraphics[width=\ims mm]{mri_icon.png}};
+    \begin{scope}[shift={(im\r.center)}]
+      \fill[les] (-2.2,2.6) circle (0.6);
+      \draw[missed] (-2.2,2.6) circle (1.4);
     \end{scope}
   }
+  \begin{scope}[shift={(imT.center)}]
+    \fill[les] (-2.3,-2.6) circle (0.6);  \draw[found] (-2.3,-2.6) circle (1.3);
+    \fill[les] (2.4,0.4) circle (0.6);    \draw[found] (2.4,0.4) circle (1.3);
+  \end{scope}
   \draw[cf/flow] ($(imT.east)+(0.6,0)$) -- ++(4,0);
   \draw[cf/flow, densely dashed] ($(imB.east)+(0.6,0)$) -- ++(4,0);
 

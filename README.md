@@ -8,7 +8,7 @@
 
 Code, data splits, trained models and figures for predicting which patients with clinically isolated syndrome (CIS) convert to multiple sclerosis (MS), plus follow-up analyses added after publication.
 
-<p align="center"><img src="figures/teaser/fig_teaser_v4.png" width="100%" alt="Left, measured on an MSLesSeg scan: segmentation misses one of three periventricular lesions, so the indicator PV stays 1; if that lesion were the only one, PV would become 0 (hypothetical). Middle: six classifiers trained on 273 CIS patients with PV recorded clinically all rank PV first. Right, simulated on the cohort: if PV rests on one small lesion, 3 to 6% of converters are missed at the MSLesSeg miss rate, 21% at the 3D-MR-MS rate and 26% if every PV is lost, while the AUC only drops from 0.90 to 0.84."></p>
+<p align="center"><img src="figures/teaser/fig_teaser_v4.png" width="100%" alt="Left, an MRI icon (the cohort has no scans): segmentation misses one of three periventricular lesions, so the indicator PV stays 1; if that lesion were the only one, PV would become 0 (hypothetical). Middle: six classifiers trained on 273 CIS patients with PV recorded clinically all rank PV first. Right, simulated on the cohort: if PV rests on one small lesion, 3 to 6% of converters are missed at the MSLesSeg miss rate, 21% at the 3D-MR-MS rate and 26% if every PV is lost, while the AUC only drops from 0.90 to 0.84."></p>
 
 **All six models rest on one bit, "any periventricular lesion". If segmentation produced it, a missed lesion would not matter while other lesions back it up, but with a single lesion, as at the first clinical episode, one missed small lesion flips it, and the cost shows in missed converters rather than in the AUC.**
 Left (measured): MSLesSeg test scan P2_T4, FLAIR; the dashed lesion is missed by all 20 segmentation models of the small-lesion study, the scan's two other periventricular lesions (other slices) are found, so PV stays 1. The bottom row assumes that lesion is the only one (hypothetical). Right of the dashed line: the cohort of 273 CIS patients, whose PV is recorded clinically and who have no images. Right box: positive PV indicators set to absent at test time (simulation), mean over the six models at threshold 0.5. A PV resting on one small lesion is lost at the small-lesion miss rate measured on MSLesSeg (10–21%, CATMIL to DiceCE) or 3D-MR-MS (80–83%); bar to the upper end of each range. Losing every positive PV lowers the AUC only from 0.90 to 0.84. MSLesSeg and 3D-MR-MS are public MS lesion segmentation datasets.
@@ -116,7 +116,7 @@ python analysis/scripts/plot_indicator_error.py
 | Missed-indicator simulation | `analysis/scripts/indicator_error_simulation.py` | `analysis/results/indicator_error_simulation.{csv,png,pdf}` |
 | Threshold re-tuning, false positives | `analysis/scripts/indicator_threshold_check.py` | `analysis/results/indicator_threshold_check.csv` |
 | Training on noisy indicators | `analysis/scripts/indicator_noisy_training.py` | `analysis/results/indicator_noisy_training.csv` |
-| Teaser figure (TikZ, numbers from the rows above; MRI slice from `make_mri_slice.py`, needs MSLesSeg and the small-lesion predictions) | `figures/teaser/fig_teaser_v4.tex` | `figures/teaser/fig_teaser_v4.{pdf,png}` |
+| Teaser figure (TikZ, numbers from the rows above; the MRI is the icon `mri_icon.png`) | `figures/teaser/fig_teaser_v4.tex` | `figures/teaser/fig_teaser_v4.{pdf,png}` |
 
 ## Citation
 

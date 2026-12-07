@@ -1,140 +1,123 @@
 # Discovering Predictive Features of Multiple Sclerosis from Clinically Isolated Syndrome with Machine Learning
 
-[![Paper](https://img.shields.io/badge/Paper-AIH%202024-blue)](https://accscience.com/journal/AIH/1/4/10.36922/aih.4255)
+[![AIH-2024](https://img.shields.io/badge/AIH-2024-blue)](https://doi.org/10.36922/aih.4255)
 [![DOI](https://img.shields.io/badge/DOI-10.36922%2Faih.4255-informational)](https://doi.org/10.36922/aih.4255)
 [![Data: CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-lightgrey)](https://doi.org/10.17632/8wk5hjx7x2.1)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)
-[![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](Pipfile)
+[![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10–3.12-3776AB?logo=python&logoColor=white)](Pipfile)
 
-This is the official code, data splits, trained models and figures for the article:
+Code, data splits, trained models and figures for predicting which patients with clinically isolated syndrome (CIS) convert to multiple sclerosis (MS), plus follow-up analyses added after publication.
 
-> **Discovering predictive features of multiple sclerosis from clinically isolated syndrome with machine learning**
-> Minh Sao Khue Luu, Bair N. Tuchinov, Anna I. Prokaeva, Denis S. Korobko, Nadezhda A. Malkova, Andrey A. Tulupov
-> *Artificial Intelligence in Health*, 1(4), 107–122, 2024. [[Paper]](https://accscience.com/journal/AIH/1/4/10.36922/aih.4255) [[DOI]](https://doi.org/10.36922/aih.4255)
+<p align="center"><img src="img/nested_shap_global_ranking.jpeg" width="100%" alt="Bar chart of mean absolute SHAP value per feature, averaged over six models; the periventricular MRI lesion indicator ranks first, ahead of infratentorial lesions, oligoclonal bands and schooling."></p>
 
+**Periventricular MRI lesions are the strongest predictor of conversion to MS in all six models.** Mean |SHAP| on held-out patients, averaged over six classifiers under nested cross-validation.
 
-## Overview
+## Main findings
 
-Clinically isolated syndrome (CIS) is a first episode of neurological symptoms that can be the first sign of multiple sclerosis (MS). Not every CIS patient goes on to develop clinically definite MS (CDMS), so identifying high-risk patients early matters for treatment decisions.
+- **Periventricular lesions on the first MRI matter most.** All six models rank this indicator first. Infratentorial lesions, oligoclonal bands and years of schooling follow, so imaging, cerebrospinal fluid and demographic data each add to the prediction.
+- **The choice of classifier matters little.** CatBoost leads in the paper's setup, but that setup tunes hyperparameters on the folds it reports. With tuning nested inside each training fold, all six models score about the same and their confidence intervals overlap.
+- **MRI and clinical variables carry complementary information.** The four MRI lesion indicators alone and all other variables alone both predict clearly worse than the full set.
+- **The models agree patient by patient, not only on average.** The SHAP explanations of single patients are strongly correlated across model families. The single most important feature for a given patient still often differs between models.
+- **A missed periventricular lesion costs sensitivity.** If an automated segmentation misses the periventricular lesions, a model trained on clinical labels loses converters. Lowering the decision threshold recovers them only by flagging more non-converters; retraining on the noisy indicator cuts the loss by half or more.
 
-This study:
+| Model | AUC, paper setup | AUC, nested CV [95% CI] | MRI indicators only | Other variables only |
+|---|---:|---:|---:|---:|
+| CatBoost | **0.931** | 0.900 [0.863, 0.932] | 0.840 | 0.845 |
+| XGBoost | 0.920 | **0.902** [0.862, 0.937] | 0.850 | 0.835 |
+| LightGBM | 0.915 | 0.896 [0.857, 0.931] | 0.845 | 0.828 |
+| Random Forest | 0.910 | **0.902** [0.865, 0.935] | 0.843 | 0.841 |
+| SVM | 0.899 | 0.883 [0.842, 0.921] | 0.767 | 0.811 |
+| Logistic Regression | 0.892 | 0.889 [0.850, 0.924] | 0.834 | 0.815 |
 
-1. **Classifies** CIS patients by whether they convert to MS, using six machine learning models: CatBoost, XGBoost, LightGBM, Random Forest, Support Vector Machine and Logistic Regression. Hyperparameters are tuned with Optuna and every model is evaluated with stratified 5-fold cross-validation.
-2. **Compares** the models statistically using the Friedman test with Nemenyi post-hoc analysis, shown as a critical difference diagram.
-3. **Explains** the predictions with SHAP values to find the most influential features, and with SHAP interaction values to show how pairs of features act together.
+Paper setup: pooled out-of-fold predictions of all 273 patients, as in the article. Other columns: mean over the five outer folds, bootstrap 95% interval.
 
-## Key Results
+## Comparison with related work
 
-Mean performance across the five validation folds (from [notebooks/predict.ipynb](notebooks/predict.ipynb)):
+Earlier studies train one or a few models and read the predictors from one explanation. They leave open whether the ranking holds across model families and what an error in the MRI indicator costs, which matters once that indicator comes from automated segmentation.
 
-| Model         | AUC        | Accuracy   | F1         | Precision  | Recall    | Specificity |
-|---------------|-----------:|-----------:|-----------:|-----------:|----------:|------------:|
-| **CatBoost**  | **0.9312** | **0.8791** | **0.8675** | **0.8710** | **0.864** | **0.8919**  |
-| XGBoost       | 0.9202     | 0.8645     | 0.8514     | 0.8548     | 0.848     | 0.8784      |
-| LightGBM      | 0.9150     | 0.8791     | 0.8675     | 0.8710     | 0.864     | 0.8919      |
-| Random Forest | 0.9097     | 0.8388     | 0.8295     | 0.8045     | 0.856     | 0.8243      |
-| SVM           | 0.8985     | 0.8168     | 0.8031     | 0.7907     | 0.816     | 0.8176      |
-| Logistic Reg. | 0.8922     | 0.8132     | 0.7935     | 0.8033     | 0.784     | 0.8378      |
+| Work | Cohort · patients | Models | Explanation | Compared across models | Tuning apart from test | MRI input errors |
+|---|---|---:|---|:---:|:---:|:---:|
+| [Rasouli et al. (2024)](https://doi.org/10.1016/j.msard.2024.105614) | Mexican · 273 | 1 | SHAP | ❌ | ✅ | ❌ |
+| [Haouam & Benmalek (2024)](https://doi.org/10.54364/aaiml.2024.41116) | Mexican · 265 | 4 | Variable importance | ? | ? | ❌ |
+| [Daniel et al. (2024)](https://doi.org/10.1101/2024.07.18.24310578) | Mexican + Lithuanian · 411 | 5 | Permutation importance | ? | ? | ❌ |
+| [SeruNet-MS (2025)](https://doi.org/10.3390/neurolint17090151) | Mexican · 177 | 9 | SHAP, one model | ❌ | — | ❌ |
+| [Ghazy et al. (2026)](https://doi.org/10.1038/s41598-026-63991-1) | Mexican · 273 | 1 | SHAP | ❌ | ✅ | ❌ |
+| [Zhang et al. (2019)](https://doi.org/10.1016/j.nicl.2018.11.003) | Single centre · 84 | 1 | Feature importance | ❌ | ? | Partly |
+| [Wottschel et al. (2015)](https://doi.org/10.1016/j.nicl.2014.11.021) | Single cohort · 74 | 1 | Feature selection | ❌ | ❌ | ❌ |
+| **This work** | Mexican · 273 | 6 | SHAP, all models | ✅ | ✅ | ✅ |
 
-- **CatBoost** had the highest AUC (0.9312), with XGBoost second (0.9202).
-- **Consistent predictors across models:** periventricular MRI lesions, infratentorial MRI lesions, oligoclonal bands, years of schooling and motor initial symptoms.
-- **Feature interactions:** SHAP interaction analysis shows clinically meaningful pairs, for example oligoclonal bands × periventricular MRI and sensory × visual initial symptoms.
+✅ covered, ❌ not covered, ? not clear from the available text, — no tuning; Partly: manual vs automated segmentation swapped, error size not varied. The last two rows use image lesion features.
 
-<p align="center">
-  <img src="img/roc_curves.jpeg" alt="ROC curves of the six models" width="48%">
-  <img src="img/feature_importance_heatmap.jpeg" alt="Heatmap of mean absolute SHAP values per feature and model" width="48%">
-</p>
-<p align="center">
-  <img src="img/critical_difference_plot.jpeg" alt="Critical difference diagram from the Nemenyi post-hoc test" width="70%">
-</p>
+## Repository layout
 
-See [`img/`](img/) for all figures, including the confusion matrices, feature rankings and SHAP interaction plots.
+| Folder | Contents |
+|---|---|
+| [`data/`](data/) | Raw dataset and fixed 5-fold splits |
+| [`notebooks/`](notebooks/) | Paper pipeline: training, tests, SHAP |
+| [`src/`](src/) | Preprocessing, training, metrics, plotting helpers |
+| [`results/`](results/) | Trained models, predictions, SHAP values |
+| [`scripts/`](scripts/) | Nested CV, ablation, bootstrap intervals |
+| [`analyses_2026-11/`](analyses_2026-11/) | SHAP agreement, missed-indicator simulation |
+| [`img/`](img/) | Figures of the paper and follow-ups |
 
-## Dataset
+## Data
 
-The study uses the public dataset **"Conversion predictors of Clinically Isolated Syndrome to Multiple Sclerosis in Mexican patients: a prospective study"** (Pineda & Flores Rivera, Mendeley Data, [doi:10.17632/8wk5hjx7x2.1](https://doi.org/10.17632/8wk5hjx7x2.1)). It is a prospective cohort of **273 newly diagnosed CIS patients** at the National Institute of Neurology and Neurosurgery, Mexico City, followed from 2006 to 2010.
+The study uses the public cohort of 273 newly diagnosed CIS patients from Mexico City (Pineda & Flores Rivera, [Mendeley Data](https://doi.org/10.17632/8wk5hjx7x2.1)). The repository includes it so the results reproduce exactly:
 
-- **Features:** demographics (gender, age, schooling), history (breastfeeding, varicella), initial symptom, mono- or polysymptomatic onset, oligoclonal bands, evoked potentials (LLSSEP, ULSSEP, VEP, BAEP) and MRI lesion locations (periventricular, cortical, infratentorial, spinal cord).
-- **Target:** `group`, conversion to CDMS (recoded so that 1 = MS and 0 = no MS).
-- **Preprocessing:** `Initial_EDSS` and `Final_EDSS` are excluded. `Initial_Symptom` is one-hot encoded into vision, sensory, motor and other symptoms, and `Mono_or_Polysymptomatic` into two binary indicators.
+- `data/conversion_predictors_of_clinically_isolated_syndrome_to_multiple_sclerosis.csv`: raw data, CC BY 4.0.
+- `data/train/`, `data/val/`: the stratified 5-fold splits used in the paper.
 
-A copy of the raw CSV and the fixed 5-fold stratified splits used in the paper are in [`data/`](data/), so the published results can be reproduced exactly.
+The target is conversion to clinically definite MS (1 = MS). `Initial_EDSS` and `Final_EDSS` are dropped; initial symptom and mono/polysymptomatic onset are one-hot encoded.
 
-## Repository Structure
-
-```
-CIStoCDMS/
-├── data/
-│   ├── conversion_predictors_of_..._multiple_sclerosis.csv   # raw dataset
-│   ├── train/                  # X_train_fold{1-5}.csv, y_train_fold{1-5}.csv
-│   └── val/                    # X_val_fold{1-5}.csv,   y_val_fold{1-5}.csv
-├── notebooks/
-│   ├── CB.ipynb                # CatBoost: tuning, 5-fold training, SHAP
-│   ├── XGBoost.ipynb           # XGBoost
-│   ├── LGBM.ipynb              # LightGBM
-│   ├── RF.ipynb                # Random Forest
-│   ├── SVM.ipynb               # Support Vector Machine
-│   ├── LR.ipynb                # Logistic Regression
-│   ├── predict.ipynb           # Table of evaluation metrics across folds
-│   ├── statistical_test.ipynb  # Normality, Friedman and Nemenyi tests, CD diagram
-│   └── explain.ipynb           # SHAP heatmaps, rankings, ROC, confusion matrices, interactions
-├── results/
-│   └── <model>/                # best_params.json, models/fold{1-5}.*, predictions, SHAP values
-├── src/
-│   ├── config.py               # Target column, random seed, model names
-│   ├── paths.py                # Centralised file paths
-│   ├── preprocessing.py        # Data loading and cleaning, fold handling
-│   ├── trainer.py              # Cross-validation training and evaluation
-│   ├── metrics.py              # AUC, accuracy, F1, precision, recall, specificity
-│   ├── visualization.py        # Plotting utilities
-│   └── helpers.py              # JSON, pickle and joblib I/O
-├── img/                        # Figures used in the paper
-├── Pipfile / Pipfile.lock      # Pinned environment
-├── CITATION.cff
-└── LICENSE
-```
-
-## Getting Started
-
-### 1. Clone the repository
+## Installation
 
 ```bash
-git clone https://github.com/luumsk/CIStoCDMS.git
-cd CIStoCDMS
-```
-
-### 2. Set up the environment
-
-The environment is pinned with [Pipenv](https://pipenv.pypa.io/):
-
-```bash
-pip install pipenv      # if Pipenv is not installed yet
-pipenv install
+git clone https://github.com/luumsk/CIStoCDMS.git && cd CIStoCDMS
+pip install pipenv && pipenv install    # pinned versions in Pipfile.lock; needs Python 3.10–3.12
 pipenv shell
 ```
 
-Main dependencies: `catboost 1.2.5`, `xgboost 2.0.3`, `lightgbm 4.4.0`, `scikit-learn 1.5.0`, `optuna 3.6.1`, `shap 0.45.1`, `scikit-posthocs`, `pandas 2.2.2` and `numpy 1.26.4`.
+## Reproducing the results
 
-### 3. Run the notebooks
-
-Start Jupyter from the repository root so that `src` can be imported:
+Trained models and predictions are already in `results/`, so steps 1 and 4 can be skipped. Run notebooks from `notebooks/` and scripts from the repository root.
 
 ```bash
-jupyter notebook
+# 1. Tune and train the six models (paper setup); saves to results/<model>/
+#    notebooks/CB, XGBoost, LGBM, RF, SVM, LR.ipynb
+# 2. Metrics, statistical tests and SHAP figures of the paper
+#    notebooks/predict.ipynb, statistical_test.ipynb, explain.ipynb
+# 3. Bootstrap 95% intervals for the paper-setup AUC
+python scripts/auc_bootstrap.py
+# 4. Nested cross-validation, all variables and the feature ablation (per model)
+python scripts/nested_cv.py catboost              # catboost | xgboost | lgbm | rf | svm | lr
+python scripts/nested_cv.py catboost 100 4 mri    # also: nonmri
+python scripts/nested_cv_summary.py               # add --ablation for the subset table
+# 5. SHAP of the nested-CV models and patient-level agreement
+python scripts/nested_shap.py
+python analyses_2026-11/scripts/shap_agreement.py
+# 6. Missed periventricular indicator: simulation, threshold re-tuning, noisy training, figure
+python analyses_2026-11/scripts/indicator_error_simulation.py
+python analyses_2026-11/scripts/indicator_threshold_check.py
+python analyses_2026-11/scripts/indicator_noisy_training.py
+python analyses_2026-11/scripts/plot_indicator_error.py
 ```
 
-To reproduce the paper, run the notebooks in this order:
-
-1. **Train the models.** Run `CB`, `XGBoost`, `LGBM`, `RF`, `SVM` and `LR`. Each one tunes hyperparameters, trains on the five folds and saves its models, predictions and SHAP values to `results/<model>/`.
-2. **Evaluate.** Run `predict.ipynb` for the metrics table.
-3. **Compare statistically.** Run `statistical_test.ipynb` for the Friedman and Nemenyi tests and the critical difference diagram.
-4. **Explain.** Run `explain.ipynb` for the SHAP analysis and all figures.
-
-> **Tip:** Trained models and predictions are already in `results/`, so you can go straight to steps 2–4 without retraining.
+| Result | Script | Output file |
+|---|---|---|
+| Metrics table (paper) | `notebooks/predict.ipynb` | notebook output |
+| Friedman/Nemenyi test, CD diagram (paper) | `notebooks/statistical_test.ipynb` | `img/critical_difference_plot.jpeg` |
+| SHAP heatmap, ranking, interactions (paper) | `notebooks/explain.ipynb` | `img/feature_importance_heatmap.jpeg`, `img/feature_ranking.jpeg`, `img/pair_*.jpeg` |
+| ROC curves, confusion matrices (paper) | `notebooks/explain.ipynb` | `img/roc_curves.jpeg`, `img/confusion_matrices.jpeg` |
+| Nested CV and ablation AUC | `scripts/nested_cv_summary.py` | `results/nested_cv/<model>[_mri\|_nonmri].json` |
+| Nested-CV SHAP ranking (teaser) | `scripts/nested_shap.py` | `img/nested_shap_global_ranking.jpeg`, `img/nested_shap_by_models.jpeg` |
+| Patient-level SHAP agreement | `analyses_2026-11/scripts/shap_agreement.py` | `analyses_2026-11/results/shap_agreement_*` |
+| Missed-indicator simulation | `analyses_2026-11/scripts/indicator_error_simulation.py` | `analyses_2026-11/results/indicator_error_simulation.{csv,png,pdf}` |
+| Threshold re-tuning, false positives | `analyses_2026-11/scripts/indicator_threshold_check.py` | `analyses_2026-11/results/indicator_threshold_check.csv` |
+| Training on noisy indicators | `analyses_2026-11/scripts/indicator_noisy_training.py` | `analyses_2026-11/results/indicator_noisy_training.csv` |
 
 ## Citation
 
-If you use this code or these results, please cite:
+M. S. K. Luu, B. N. Tuchinov, A. I. Prokaeva, D. S. Korobko, N. A. Malkova, A. A. Tulupov. Discovering predictive features of multiple sclerosis from clinically isolated syndrome with machine learning. *Artificial Intelligence in Health*, 1(4):107–122, 2024. [doi:10.36922/aih.4255](https://doi.org/10.36922/aih.4255)
 
 ```bibtex
 @article{luu2024discovering,
@@ -149,7 +132,7 @@ If you use this code or these results, please cite:
 }
 ```
 
-If you use the dataset, please also cite the original data source:
+GitHub reads the same reference from [`CITATION.cff`](CITATION.cff). If you use the data, also cite its source:
 
 ```bibtex
 @misc{pineda_cis_ms_dataset,
@@ -163,14 +146,6 @@ If you use the dataset, please also cite the original data source:
 
 ## License
 
-- **Code** (`src/`, `notebooks/`): [MIT License](LICENSE).
-- **Data** (`data/`): redistributed under the original [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license from its authors (Pineda & Flores Rivera). Please credit them when you use it.
-- **Article:** see the publisher's terms on the [article page](https://accscience.com/journal/AIH/1/4/10.36922/aih.4255).
+Code: [MIT](LICENSE). The dataset keeps its [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license from its authors. The models are for research only and are not validated for clinical use.
 
-## Disclaimer
-
-This repository is for research purposes only. The models are **not** validated for clinical use and must not be used for diagnosis or treatment decisions.
-
-## Acknowledgements
-
-This research was carried out at the Stream Data Analytics and Machine Learning Laboratory of Novosibirsk State University, together with the International Tomography Center SB RAS and the State Novosibirsk Regional Clinical Hospital.
+Work done at the Stream Data Analytics and Machine Learning Laboratory, Novosibirsk State University, with the International Tomography Center SB RAS and the State Novosibirsk Regional Clinical Hospital.

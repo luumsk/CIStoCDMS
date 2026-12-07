@@ -1,0 +1,97 @@
+% MESSAGE: All six CIS-to-MS models rest on one bit, "any periventricular lesion"; the bit hides
+%          missed lesions while others back it up, but with a single lesion, as at the first
+%          episode, one missed small lesion flips it, and the cost shows in missed converters.
+% READER QUESTION: How do segmentation errors reach a clinical prediction built on regional indicators?
+% REMEMBER: (1) PV ranks first in all six models;
+%           (2) PV is lost only if every lesion behind it is missed: robust with several lesions
+%               (real scan: 1 of 3 missed by all 20 models, PV still correct), fragile with one;
+%           (3) with one small lesion at measured miss rates, 3-6% (MSLesSeg) to 21% (3D-MR-MS)
+%               of converters are missed; 26% if every PV is lost, while AUC only 0.90 -> 0.84.
+% LAYOUT: two-row fork sharing the same real scan and the same six models; rows differ only in
+%         the number of periventricular lesions behind the bit. Right: cost on the cohort.
+% SOURCE: MRI: MSLesSeg test scan P2_T4, FLAIR slice 82, reference lesion 8 (51 voxels), missed by
+%             all 20 models (4 losses x 5 folds) while lesions 7 and 16 are found:
+%             SmallLesionMRI/results/periventricular/pv_lesions.csv (d_mm 3); image and position by
+%             make_mri_slice.py (mri_case.png, mri_pv.tex). Bottom row is the same lesion under the
+%             hypothesis that it is the only one (k = 1), as in the chapter's worst case.
+%         Cohort: 273 patients, 20 variables recorded clinically, no images:
+%             data/conversion_predictors_...csv. AUC 0.88-0.90: nested-CV mean fold AUC,
+%             results/nested_cv/<model>.json. PV #1: mean |SHAP|, results/nested_cv/shap_<model>.json.
+%         Bars: analysis/results/indicator_error_simulation.csv, share_converters_newly_missed x 100,
+%             mean over the six models. MSLesSeg: group measured, MSLesSeg rows, 2.7 (CATMIL, solid)
+%             to 5.5 (DiceCE); bar drawn to the upper end. Small-lesion miss rates (labels): Table pv_missed
+%             of the chapter, MSLesSeg 10.2-20.9%, 3D-MR-MS 80.0-83.3% (r_miss of the measured rows). 3D-MR-MS: group measured, 3D-MR-MS rows, 20.8-21.6, shown 21.
+%             Every PV lost: group sweep, r_miss = 1, 26.0; AUC 0.895 -> 0.842, shown rounded.
+\begin{tikzpicture}[cf/figure, x=1mm, y=1mm]
+  \input{mri_pv.tex}
+  \def\yT{35}\def\yB{11.5}\def\imh{22}
+  \pgfmathsetmacro{\imw}{\imh/\mriAspect}
+  \tikzset{chip/.style={rounded corners=2pt, line width=1pt, fill=white, font=\cfLabelFont\bfseries,
+                        inner xsep=3pt, inner ysep=2.5pt}}
+
+  % ---------------- header ----------------
+  \node[cf/note, anchor=west, text=cfInk, inner sep=0pt] at (0,51.5) {\bfseries If PV came from segmentation};
+  \node[cf/note, anchor=west, inner sep=0pt] at (0,47.6) {MSLesSeg scan, measured};
+  \node[cf/note, anchor=west, text=cfInk, inner sep=0pt] at (46,51.5)
+    {\bfseries 273 CIS patients \textmd{\color{cfMuted}$\cdot$ PV recorded clinically, no images}};
+  \draw[cfLine, line width=0.6pt, dash pattern=on 2pt off 1.5pt] (42.6,-0.5) -- (42.6,53);
+
+  % ---------------- the same real scan in both rows ----------------
+  \foreach \r/\y in {T/\yT, B/\yB}{
+    \node[inner sep=0pt, anchor=west] (im\r) at (0,\y) {\includegraphics[height=\imh mm]{mri_case.png}};
+    \begin{scope}[shift={(im\r.south west)}, x=\imw mm, y=\imh mm]
+      \foreach \cx/\cy/\rr in \pvMiss{
+        \draw[cfBad, line width=1pt, densely dashed] (\cx,\cy) circle ({max(\rr*\imw,2.3)*1mm});
+      }
+    \end{scope}
+  }
+  \draw[cf/flow] ($(imT.east)+(0.6,0)$) -- ++(4,0);
+  \draw[cf/flow, densely dashed] ($(imB.east)+(0.6,0)$) -- ++(4,0);
+
+  % ---------------- the bit: OR over the lesions ----------------
+  \node[chip, draw=cfOurs, text=cfOurs] (bT) at (31.5,\yT) {PV\,=\,1};
+  \node[cf/note, anchor=south] at ($(bT.north)+(0,0.8)$) {1 of 3 missed};
+  \node[cf/note, text=cfInk, align=center, font=\cfNoteFont\itshape] at (31.5,24.5) {lost only if every\\lesion is missed};
+  \node[chip, draw=cfBad, densely dashed, text=cfBad] (bB) at (31.5,\yB) {PV\,=\,0};
+  \node[cf/note, anchor=south] at ($(bB.north)+(0,0.8)$) {if sole lesion};
+  \node[cf/note, anchor=north] at ($(bB.south)+(0,-0.8)$) {hypothetical};
+
+  % ---------------- the same six models ----------------
+  \node[fill=cfPanel, rounded corners=4pt, minimum width=30mm, minimum height=47mm, anchor=west]
+    (mod) at (46,23.25) {};
+  \node[cf/title, anchor=north] at ($(mod.north)+(0,-1.6)$) {6 classifiers};
+  \node[cf/note, anchor=north] at ($(mod.north)+(0,-6.6)$) {AUC 0.88--0.90};
+  \foreach \m [count=\i from 0] in {CB, XGB, LGB, RF, SVM, LR}{
+    \node[draw=cfLine, fill=white, rounded corners=1.5pt, font=\cfNoteFont, text=cfInk,
+          minimum width=8.6mm, minimum height=5.5mm, inner sep=0pt]
+      at ({51.5+mod(\i,3)*9.5}, {27-floor(\i/3)*7}) {\m};
+  }
+  \node[cf/note, align=center, anchor=south] at ($(mod.south)+(0,1.8)$)
+    {{\color{cfOurs}\bfseries PV}, any periventricular\\lesion, is the top\\SHAP feature in all 6};
+  \draw[cf/flow] ($(bT.east)+(0.6,0)$) -- (45.2,\yT);
+  \draw[cf/flow, densely dashed] ($(bB.east)+(0.6,0)$) -- (45.2,\yB);
+
+  % ---------------- outcome per row ----------------
+  \draw[cf/flow] (76.8,\yT) -- (80.3,\yT);
+  \draw[cf/flow, densely dashed] (76.8,\yB) -- (80.3,\yB);
+  \node[anchor=west, font=\cfLabelFont, text=cfGood, align=left] at (80.8,\yT) {\cfcheck\ converter\\\phantom{\cfcheck\ }flagged};
+  \node[anchor=west, font=\cfLabelFont\bfseries, text=cfBad, align=left] at (80.8,\yB) {\cfcross\ converter\\\phantom{\cfcross\ }missed};
+
+  % ---------------- cost on the cohort (focal) ----------------
+  \node[draw=cfBad, line width=1pt, fill=cfBad!4, rounded corners=4pt, minimum width=62mm,
+        minimum height=47mm, anchor=west] (cost) at (103,23.25) {};
+  \node[cf/title, anchor=north west] at ($(cost.north west)+(2.5,-1.6)$) {\% of converters missed, simulated};
+  % bars: 1.15 mm per % of all converters
+  \def\bx{106}\def\bs{1.15}
+  \node[cf/note, anchor=north west, inner sep=0pt] at ($(cost.north west)+(3,-7.6)$) {PV rests on one small lesion, missed at};
+  \foreach \lab/\y in {MSLesSeg rate{,} 10--21\%/28.5, 3D-MR-MS rate{,} 80--83\%/18.5, rate 100\%{,} every PV lost/8.5}{
+    \node[cf/note, anchor=south west, text=cfInk, inner sep=0pt] at (\bx,\y+0.9) {\lab};
+  }
+  \fill[cfBad] (\bx,24.6) rectangle ++(5.5*\bs,3.4);
+  \node[anchor=west, font=\cfLabelFont\bfseries, text=cfBad, inner sep=1pt] at (\bx+5.5*\bs+0.8,26.3) {3--6\%};
+  \fill[cfBad] (\bx,14.6) rectangle ++(21.4*\bs,3.4);
+  \node[anchor=west, font=\cfLabelFont\bfseries, text=cfBad, inner sep=1pt] at (\bx+21.4*\bs+0.8,16.3) {21\%};
+  \fill[cfBad] (\bx,4.6) rectangle ++(26.0*\bs,3.4);
+  \node[anchor=west, font=\cfLabelFont\bfseries, text=cfBad, inner sep=1pt] at (\bx+26.0*\bs+0.8,6.3) {26\%};
+  \node[cf/note, anchor=west, align=left, text=cfInk] at (\bx+26.0*\bs+9,6.3) {AUC only\\0.90$\rightarrow$0.84};
+\end{tikzpicture}

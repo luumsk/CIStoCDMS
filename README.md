@@ -8,10 +8,10 @@
 
 Code, data splits, trained models and figures for predicting which patients with clinically isolated syndrome (CIS) convert to multiple sclerosis (MS), plus follow-up analyses added after publication.
 
-<p align="center"><img src="figures/teaser/fig_teaser_v2.png" width="100%" alt="Four panels left to right. 1: 273 CIS patients with 20 first-visit variables, 125 of whom converted to MS. 2: six classifiers reach a nested cross-validation AUC near 0.90. 3: all six models rank periventricular lesions first by SHAP, with per-patient agreement rho 0.85. 4: missing the periventricular lesions loses up to 26% of converters."></p>
+<p align="center"><img src="figures/teaser/fig_teaser_v4.png" width="100%" alt="Left, measured on an MSLesSeg scan: segmentation misses one of three periventricular lesions, so the indicator PV stays 1; if that lesion were the only one, PV would become 0 (hypothetical). Middle: six classifiers trained on 273 CIS patients with PV recorded clinically all rank PV first. Right, simulated on the cohort: if PV rests on one small lesion, 3 to 6% of converters are missed at the MSLesSeg miss rate, 21% at the 3D-MR-MS rate and 26% if every PV is lost, while the AUC only drops from 0.90 to 0.84."></p>
 
-**Six classifiers trained on routine first-visit data predict conversion about equally well, and all rank periventricular lesions first, so missing those lesions costs converters.**
-(1) 273 patients with clinically isolated syndrome, 125 of whom converted to MS; 20 variables from the first visit (MRI slice schematic). (2) CB CatBoost, XGB XGBoost, LGB LightGBM, RF random forest, SVM, LR logistic regression; AUC with tuning nested inside each training fold: dot mean over five outer folds, bar bootstrap 95% interval, dashed line AUC 0.90. (3) Rank of mean |SHAP| on held-out patients; ρ is the median Spearman correlation of single-patient SHAP values over the 15 model pairs. (4) Positive periventricular indicators set to absent at test time (threshold 0.5): share of converters no longer flagged; line mean, band range over the six models.
+**All six models rest on one bit, "any periventricular lesion". If segmentation produced it, a missed lesion would not matter while other lesions back it up, but with a single lesion, as at the first clinical episode, one missed small lesion flips it, and the cost shows in missed converters rather than in the AUC.**
+Left (measured): MSLesSeg test scan P2_T4, FLAIR; the dashed lesion is missed by all 20 segmentation models of the small-lesion study, the scan's two other periventricular lesions (other slices) are found, so PV stays 1. The bottom row assumes that lesion is the only one (hypothetical). Right of the dashed line: the cohort of 273 CIS patients, whose PV is recorded clinically and who have no images. Right box: positive PV indicators set to absent at test time (simulation), mean over the six models at threshold 0.5. A PV resting on one small lesion is lost at the small-lesion miss rate measured on MSLesSeg (10–21%, CATMIL to DiceCE) or 3D-MR-MS (80–83%); bar to the upper end of each range. Losing every positive PV lowers the AUC only from 0.90 to 0.84. MSLesSeg and 3D-MR-MS are public MS lesion segmentation datasets.
 
 ## Main findings
 
@@ -116,7 +116,7 @@ python analysis/scripts/plot_indicator_error.py
 | Missed-indicator simulation | `analysis/scripts/indicator_error_simulation.py` | `analysis/results/indicator_error_simulation.{csv,png,pdf}` |
 | Threshold re-tuning, false positives | `analysis/scripts/indicator_threshold_check.py` | `analysis/results/indicator_threshold_check.csv` |
 | Training on noisy indicators | `analysis/scripts/indicator_noisy_training.py` | `analysis/results/indicator_noisy_training.csv` |
-| Teaser figure (TikZ, numbers from the rows above) | `figures/teaser/fig_teaser_v2.tex` | `figures/teaser/fig_teaser_v2.{pdf,png}` |
+| Teaser figure (TikZ, numbers from the rows above; MRI slice from `make_mri_slice.py`, needs MSLesSeg and the small-lesion predictions) | `figures/teaser/fig_teaser_v4.tex` | `figures/teaser/fig_teaser_v4.{pdf,png}` |
 
 ## Citation
 

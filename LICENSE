@@ -19,14 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
---------------------------------------------------------------------------------
-
-Third-party data
-
-The dataset in data/ ("Conversion predictors of Clinically Isolated Syndrome to
-Multiple Sclerosis in Mexican patients: a prospective study", Pineda B. and
-Flores Rivera J. J., Mendeley Data, https://doi.org/10.17632/8wk5hjx7x2.1) is
-NOT covered by the MIT License above. It is redistributed under its original
-Creative Commons Attribution 4.0 International license (CC BY 4.0):
-https://creativecommons.org/licenses/by/4.0/

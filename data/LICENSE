@@ -1,0 +1,11 @@
+Dataset license
+
+The dataset in data/ ("Conversion predictors of Clinically Isolated Syndrome to
+Multiple Sclerosis in Mexican patients: a prospective study", Pineda B. and
+Flores Rivera J. J., Mendeley Data, https://doi.org/10.17632/8wk5hjx7x2.1) is
+not covered by the MIT License of the code (see ../LICENSE). It is redistributed under its original
+Creative Commons Attribution 4.0 International license (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+The fold splits in data/train/ and data/val/ are derived from this dataset and
+are shared under the same CC BY 4.0 license.

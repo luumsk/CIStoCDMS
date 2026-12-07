@@ -149,6 +149,6 @@ GitHub reads the same reference from [`CITATION.cff`](CITATION.cff). If you use 
 
 ## License
 
-Code: [MIT](LICENSE). The dataset keeps its [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license from its authors. The models are for research only and are not validated for clinical use.
+Code: [MIT](LICENSE). Data: [CC BY 4.0](data/LICENSE), the license of its authors. The models are for research only and are not validated for clinical use.
 
 Work done at the Stream Data Analytics and Machine Learning Laboratory, Novosibirsk State University, with the International Tomography Center SB RAS and the State Novosibirsk Regional Clinical Hospital.

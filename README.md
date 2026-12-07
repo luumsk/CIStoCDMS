@@ -8,9 +8,10 @@
 
 Code, data splits, trained models and figures for predicting which patients with clinically isolated syndrome (CIS) convert to multiple sclerosis (MS), plus follow-up analyses added after publication.
 
-<p align="center"><img src="img/nested_shap_global_ranking.jpeg" width="100%" alt="Bar chart of mean absolute SHAP value per feature, averaged over six models; the periventricular MRI lesion indicator ranks first, ahead of infratentorial lesions, oligoclonal bands and schooling."></p>
+<p align="center"><img src="figures/teaser/fig_teaser_v2.png" width="100%" alt="Four panels left to right. 1: 273 CIS patients with 20 first-visit variables, 125 of whom converted to MS. 2: six classifiers reach a nested cross-validation AUC near 0.90. 3: all six models rank periventricular lesions first by SHAP, with per-patient agreement rho 0.85. 4: missing the periventricular lesions loses up to 26% of converters."></p>
 
-**Periventricular MRI lesions are the strongest predictor of conversion to MS in all six models.** Mean |SHAP| on held-out patients, averaged over six classifiers under nested cross-validation.
+**Six classifiers trained on routine first-visit data predict conversion about equally well, and all rank periventricular lesions first, so missing those lesions costs converters.**
+(1) 273 patients with clinically isolated syndrome, 125 of whom converted to MS; 20 variables from the first visit (MRI slice schematic). (2) CB CatBoost, XGB XGBoost, LGB LightGBM, RF random forest, SVM, LR logistic regression; AUC with tuning nested inside each training fold: dot mean over five outer folds, bar bootstrap 95% interval, dashed line AUC 0.90. (3) Rank of mean |SHAP| on held-out patients; ρ is the median Spearman correlation of single-patient SHAP values over the 15 model pairs. (4) Positive periventricular indicators set to absent at test time (threshold 0.5): share of converters no longer flagged; line mean, band range over the six models.
 
 ## Main findings
 
@@ -59,6 +60,7 @@ Earlier studies train one or a few models and read the predictors from one expla
 | [`scripts/`](scripts/) | Nested CV, ablation, bootstrap intervals |
 | [`analyses_2026-11/`](analyses_2026-11/) | SHAP agreement, missed-indicator simulation |
 | [`img/`](img/) | Figures of the paper and follow-ups |
+| [`figures/teaser/`](figures/teaser/) | README teaser: TikZ source, PDF, PNG |
 
 ## Data
 
@@ -109,11 +111,12 @@ python analyses_2026-11/scripts/plot_indicator_error.py
 | SHAP heatmap, ranking, interactions (paper) | `notebooks/explain.ipynb` | `img/feature_importance_heatmap.jpeg`, `img/feature_ranking.jpeg`, `img/pair_*.jpeg` |
 | ROC curves, confusion matrices (paper) | `notebooks/explain.ipynb` | `img/roc_curves.jpeg`, `img/confusion_matrices.jpeg` |
 | Nested CV and ablation AUC | `scripts/nested_cv_summary.py` | `results/nested_cv/<model>[_mri\|_nonmri].json` |
-| Nested-CV SHAP ranking (teaser) | `scripts/nested_shap.py` | `img/nested_shap_global_ranking.jpeg`, `img/nested_shap_by_models.jpeg` |
+| Nested-CV SHAP ranking | `scripts/nested_shap.py` | `img/nested_shap_global_ranking.jpeg`, `img/nested_shap_by_models.jpeg` |
 | Patient-level SHAP agreement | `analyses_2026-11/scripts/shap_agreement.py` | `analyses_2026-11/results/shap_agreement_*` |
 | Missed-indicator simulation | `analyses_2026-11/scripts/indicator_error_simulation.py` | `analyses_2026-11/results/indicator_error_simulation.{csv,png,pdf}` |
 | Threshold re-tuning, false positives | `analyses_2026-11/scripts/indicator_threshold_check.py` | `analyses_2026-11/results/indicator_threshold_check.csv` |
 | Training on noisy indicators | `analyses_2026-11/scripts/indicator_noisy_training.py` | `analyses_2026-11/results/indicator_noisy_training.csv` |
+| Teaser figure (TikZ, numbers from the rows above) | `figures/teaser/fig_teaser_v2.tex` | `figures/teaser/fig_teaser_v2.{pdf,png}` |
 
 ## Citation
 

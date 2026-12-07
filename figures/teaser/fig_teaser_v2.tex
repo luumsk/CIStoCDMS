@@ -1,0 +1,110 @@
+% MESSAGE: Six different classifiers trained on routine first-visit data of CIS patients predict
+%          conversion to MS equally well and all lean most on periventricular lesions, so missing
+%          those lesions on MRI directly costs converters.
+% READER QUESTION: What predicts CIS-to-MS conversion, is it model-specific, and what if that input is wrong?
+% REMEMBER: (1) 20 routine variables, six model families, AUC about 0.90 for all;
+%           (2) periventricular lesions rank first in all six models (SHAP);
+%           (3) missing them loses up to 26% of converters.
+% SOURCE: (1) data/conversion_predictors_...csv (273 patients, 125 converters, group==1);
+%             variable groups from the 20 columns of data/val/X_val_fold1.csv.
+%         (2) nested-CV mean fold AUC and bootstrap 95% CI, scripts/nested_cv_summary.py
+%             (results/nested_cv/<model>.json; table in README.md).
+%         (3) rank of mean |SHAP| on held-out patients, results/nested_cv/shap_<model>.json;
+%             patient-level Spearman median 0.854, analyses_2026-11/results/shap_agreement_summary.json.
+%         (4) analyses_2026-11/results/indicator_error_simulation.csv, group "sweep",
+%             share_converters_newly_missed x 100: mean / min / max over the six models.
+\begin{tikzpicture}[cf/figure]
+  \def\ph{46mm}\def\gap{3.5mm}
+  \def\pwA{42.5mm}\def\pwB{36mm}\def\pwC{40mm}\def\pwD{36mm}
+  \node[cf/group, inner sep=0pt, minimum width=\pwA, minimum height=\ph, anchor=south west] (p1) at (0,0) {};
+  \node[cf/group, inner sep=0pt, minimum width=\pwB, minimum height=\ph, anchor=south west] (p2) at ($(p1.south east)+(\gap,0)$) {};
+  \node[cf/group ours, inner sep=0pt, minimum width=\pwC, minimum height=\ph, anchor=south west] (p3) at ($(p2.south east)+(\gap,0)$) {};
+  \node[cf/group, inner sep=0pt, minimum width=\pwD, minimum height=\ph, anchor=south west] (p4) at ($(p3.south east)+(\gap,0)$) {};
+  \node[draw=cfAccent, line width=1pt, rounded corners=4pt, inner sep=0pt, fit=(p3)] {};
+  \foreach \a/\b in {p1/p2, p2/p3, p3/p4}{
+    \draw[-{Stealth[length=2.2mm,width=2.6mm]}, line width=1.2pt, cfLine]
+      ($(\a.east)+(0.5mm,0)$) -- ($(\b.west)+(-0.5mm,0)$);
+  }
+  \node[cf/title, anchor=north west] at ($(p1.north west)+(1.8mm,-1.8mm)$) {\cfstepnum{1} 273 CIS patients};
+  \node[cf/title, anchor=north west] at ($(p2.north west)+(1.8mm,-1.8mm)$) {\cfstepnum{2} Six classifiers};
+  \node[cf/title, anchor=north west] at ($(p3.north west)+(1.8mm,-1.8mm)$) {\cfstepnum[cf/step ours]{3} Top SHAP feature};
+  \node[cf/title, anchor=north west] at ($(p4.north west)+(1.8mm,-1.8mm)$) {\cfstepnum{4} Stress test};
+
+  % ---------------- (1) input: first-visit data ----------------
+  \begin{scope}[shift={(p1.south west)}, x=1mm, y=1mm]
+    % schematic axial MRI slice: brain, ventricles, periventricular lesions (blue)
+    \draw[cfLine, fill=white, line width=0.8pt] (11,21) ellipse (8.5 and 11);
+    \draw[cfLine!60, line width=0.5pt] (11,10.5) -- (11,13) (11,29) -- (11,31.5);
+    \fill[cfLine!70, rotate around={14:(9.4,21.5)}]  (9.4,21.5) ellipse (1.0 and 4.6);
+    \fill[cfLine!70, rotate around={-14:(12.6,21.5)}] (12.6,21.5) ellipse (1.0 and 4.6);
+    \foreach \x/\y/\r in {7.0/25.0/40, 6.6/19.0/-35, 15.3/25.6/-40, 15.5/18.4/35, 7.8/16.0/-60}{
+      \fill[cfOurs, rotate around={\r:(\x,\y)}] (\x,\y) ellipse (0.55 and 1.35);
+    }
+    \node[cf/note] at (11,6) {first MRI};
+    % the 20 routine variables
+    \node[cf/note, text=cfInk, anchor=west] at (20.5,35.5) {\bfseries 20 inputs};
+    \foreach \lab/\n [count=\i from 0] in {MRI lesions/4, CSF bands/1, Evoked pot./4, Symptoms/6, Demographic/5}{
+      \node[cf/note, anchor=west]  at (20.5,30.5-\i*4.6) {\lab};
+      \node[cf/note, anchor=east, text=cfInk] at (40.5,30.5-\i*4.6) {\n};
+    }
+    \node[cf/note, anchor=west, text=cfInk] at (20.5,6) {125 converted};
+  \end{scope}
+
+  % ---------------- (2) six model families, nested-CV AUC ----------------
+  % x: AUC 0.84 -> 11 mm, 0.94 -> 33 mm (220 mm per unit)
+  \begin{scope}[shift={(p2.south west)}, x=1mm, y=1mm]
+    \draw[cfLine, cf/dashed, line width=0.5pt] (24.2,8.5) -- (24.2,35.5);
+    \foreach \m/\lo/\mu/\hi [count=\i from 0] in
+        {CB/0.863/0.900/0.932, XGB/0.862/0.902/0.937, LGB/0.857/0.896/0.931,
+         RF/0.865/0.902/0.935, SVM/0.842/0.883/0.921, LR/0.850/0.889/0.924}{
+      \pgfmathsetmacro{\yy}{33-\i*4.6}
+      \node[cf/note, anchor=east, text=cfInk] at (9.5,\yy) {\m};
+      \draw[cfInk!55, line width=0.9pt] ({11+(\lo-0.84)*220},\yy) -- ({11+(\hi-0.84)*220},\yy);
+      \fill[cfInk] ({11+(\mu-0.84)*220},\yy) circle (0.85);
+    }
+    \draw[cfMuted, line width=0.6pt] (11,8.5) -- (33,8.5);
+    \foreach \t in {0.85, 0.90}{
+      \draw[cfMuted, line width=0.6pt] ({11+(\t-0.84)*220},8.5) -- ++(0,-1.2);
+      \node[cf/note, anchor=north] at ({11+(\t-0.84)*220},6.9) {\t};
+    }
+    \node[cf/note] at (22,1.8) {AUC, nested CV};
+  \end{scope}
+
+  % ---------------- (3) SHAP consensus (focal) ----------------
+  \begin{scope}[shift={(p3.south west)}, x=1mm, y=1mm]
+    \node[font=\cfLabelFont\bfseries, text=cfOurs, align=center] at (20,31.5) {Periventricular\\lesions};
+    \foreach \j in {0,...,5}{
+      \node[fill=cfOurs, text=white, font=\cfNoteFont\bfseries, minimum width=5.0mm,
+            minimum height=5.0mm, inner sep=0pt, rounded corners=1pt] at ({20+(\j-2.5)*5.8},22) {\#1};
+    }
+    \node[cf/note] at (20,16.2) {SHAP rank, all 6 models};
+    \draw[cfOurs!35, line width=0.5pt] (6,12.2) -- (34,12.2);
+    \node[cf/note, align=center] at (20,7) {per-patient agreement\\[0.3ex] {\color{cfInk}$\rho = 0.85$}};
+  \end{scope}
+
+  % ---------------- (4) missed periventricular lesions ----------------
+  % x: share of positive periventricular indicators missed, 0..1 -> 0..23 mm
+  % y: converters newly missed, % of all converters, 0.6 mm per %
+  \begin{scope}[shift={($(p4.south west)+(9mm,13mm)$)}, x=21mm, y=0.6mm]
+    \fill[cfBad!20] (0,0) -- (0.1,2.0) -- (0.2,4.0) -- (0.3,5.9) -- (0.4,7.7) -- (0.5,9.7)
+       -- (0.6,11.8) -- (0.7,13.9) -- (0.8,15.9) -- (0.9,17.9) -- (1.0,20.0)
+       -- (1.0,34.4) -- (0.9,30.9) -- (0.8,27.4) -- (0.7,23.9) -- (0.6,20.5) -- (0.5,17.0)
+       -- (0.4,13.7) -- (0.3,10.5) -- (0.2,7.0) -- (0.1,3.4) -- cycle;
+    \draw[cfBad, line width=1.3pt] (0,0) -- (0.1,2.6) -- (0.2,5.3) -- (0.3,7.9) -- (0.4,10.3)
+       -- (0.5,12.8) -- (0.6,15.5) -- (0.7,18.1) -- (0.8,20.8) -- (0.9,23.3) -- (1.0,26.0);
+    \fill[cfBad] (1.0,26.0) circle (0.8mm);
+    \node[anchor=east, font=\cfLabelFont\bfseries, text=cfBad, inner sep=1pt] at (0.94,29.5) {26\%};
+    \draw[cfMuted, line width=0.6pt] (0,0) -- (1.0,0);
+    \draw[cfMuted, line width=0.6pt] (0,0) -- (0,35);
+    \foreach \t in {0,20}{
+      \draw[cfMuted, line width=0.6pt] (0,\t) -- (-0.04,\t);
+      \node[cf/note, anchor=east] at (-0.05,\t) {\t\%};
+    }
+    \foreach \t/\l in {0/none, 1/all}{
+      \draw[cfMuted, line width=0.6pt] (\t,0) -- (\t,-2);
+      \node[cf/note, anchor=north] at (\t,-2.6) {\l};
+    }
+    \node[cf/note, anchor=north west, align=left] at (0.04,36) {converters\\missed};
+    \node[cf/note, anchor=north, align=center] at (0.5,-9.5) {{\color{cfOurs}periventricular} missed};
+  \end{scope}
+\end{tikzpicture}

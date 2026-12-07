@@ -33,7 +33,7 @@ from nested_cv import TARGET, paths, search_space  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from indicator_error_simulation import MODELS, PV, TITLES, perturb  # noqa: E402
 
-OUT = os.path.join(ROOT, "analyses_2026-11", "results")
+OUT = os.path.join(ROOT, "analysis", "results")
 SETTINGS = [("miss", "r=0.2", 0.2, 0.0), ("miss", "r=0.5", 0.5, 0.0), ("miss", "r=1.0", 1.0, 0.0),
             ("miss", "MSLesSeg/DiceCE", 0.209, 0.0), ("miss", "MSLesSeg/CATMIL", 0.102, 0.0),
             ("miss", "3D-MR-MS/DiceCE", 0.827, 0.0), ("miss", "3D-MR-MS/CATMIL", 0.800, 0.0),

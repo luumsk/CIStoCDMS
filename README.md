@@ -58,7 +58,7 @@ Earlier studies train one or a few models and read the predictors from one expla
 | [`src/`](src/) | Preprocessing, training, metrics, plotting helpers |
 | [`results/`](results/) | Trained models, predictions, SHAP values |
 | [`scripts/`](scripts/) | Nested CV, ablation, bootstrap intervals |
-| [`analyses_2026-11/`](analyses_2026-11/) | SHAP agreement, missed-indicator simulation |
+| [`analysis/`](analysis/) | SHAP agreement, missed-indicator simulation |
 | [`img/`](img/) | Figures of the paper and follow-ups |
 | [`figures/teaser/`](figures/teaser/) | README teaser: TikZ source, PDF, PNG |
 
@@ -96,12 +96,12 @@ python scripts/nested_cv.py catboost 100 4 mri    # also: nonmri
 python scripts/nested_cv_summary.py               # add --ablation for the subset table
 # 5. SHAP of the nested-CV models and patient-level agreement
 python scripts/nested_shap.py
-python analyses_2026-11/scripts/shap_agreement.py
+python analysis/scripts/shap_agreement.py
 # 6. Missed periventricular indicator: simulation, threshold re-tuning, noisy training, figure
-python analyses_2026-11/scripts/indicator_error_simulation.py
-python analyses_2026-11/scripts/indicator_threshold_check.py
-python analyses_2026-11/scripts/indicator_noisy_training.py
-python analyses_2026-11/scripts/plot_indicator_error.py
+python analysis/scripts/indicator_error_simulation.py
+python analysis/scripts/indicator_threshold_check.py
+python analysis/scripts/indicator_noisy_training.py
+python analysis/scripts/plot_indicator_error.py
 ```
 
 | Result | Script | Output file |
@@ -112,10 +112,10 @@ python analyses_2026-11/scripts/plot_indicator_error.py
 | ROC curves, confusion matrices (paper) | `notebooks/explain.ipynb` | `img/roc_curves.jpeg`, `img/confusion_matrices.jpeg` |
 | Nested CV and ablation AUC | `scripts/nested_cv_summary.py` | `results/nested_cv/<model>[_mri\|_nonmri].json` |
 | Nested-CV SHAP ranking | `scripts/nested_shap.py` | `img/nested_shap_global_ranking.jpeg`, `img/nested_shap_by_models.jpeg` |
-| Patient-level SHAP agreement | `analyses_2026-11/scripts/shap_agreement.py` | `analyses_2026-11/results/shap_agreement_*` |
-| Missed-indicator simulation | `analyses_2026-11/scripts/indicator_error_simulation.py` | `analyses_2026-11/results/indicator_error_simulation.{csv,png,pdf}` |
-| Threshold re-tuning, false positives | `analyses_2026-11/scripts/indicator_threshold_check.py` | `analyses_2026-11/results/indicator_threshold_check.csv` |
-| Training on noisy indicators | `analyses_2026-11/scripts/indicator_noisy_training.py` | `analyses_2026-11/results/indicator_noisy_training.csv` |
+| Patient-level SHAP agreement | `analysis/scripts/shap_agreement.py` | `analysis/results/shap_agreement_*` |
+| Missed-indicator simulation | `analysis/scripts/indicator_error_simulation.py` | `analysis/results/indicator_error_simulation.{csv,png,pdf}` |
+| Threshold re-tuning, false positives | `analysis/scripts/indicator_threshold_check.py` | `analysis/results/indicator_threshold_check.csv` |
+| Training on noisy indicators | `analysis/scripts/indicator_noisy_training.py` | `analysis/results/indicator_noisy_training.csv` |
 | Teaser figure (TikZ, numbers from the rows above) | `figures/teaser/fig_teaser_v2.tex` | `figures/teaser/fig_teaser_v2.{pdf,png}` |
 
 ## Citation

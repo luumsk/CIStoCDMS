@@ -22,8 +22,8 @@ Measures (all on the 273 held-out patients, folds concatenated):
      indicator 1 vs 0, per model (sign agreement).
 
 Usage (from the repository root, or anywhere):
-    python analyses_2026-11/scripts/shap_agreement.py
-Outputs: analyses_2026-11/results/shap_agreement_*.csv and .json
+    python analysis/scripts/shap_agreement.py
+Outputs: analysis/results/shap_agreement_*.csv and .json
 """
 import itertools
 import json
@@ -34,7 +34,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OUT = os.path.join(ROOT, "analyses_2026-11", "results")
+OUT = os.path.join(ROOT, "analysis", "results")
 MODELS = ["catboost", "xgboost", "lgbm", "rf", "svm", "lr"]
 TITLES = dict(zip(MODELS, ["CatBoost", "XGBoost", "LGBM", "RF", "SVM", "LR"]))
 PV = "Periventricular_MRI"

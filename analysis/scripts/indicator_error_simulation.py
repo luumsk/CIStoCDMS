@@ -27,8 +27,8 @@ Two sets of r values:
 
 The r = 0 row must reproduce the nested-CV AUCs of the dissertation.
 
-Usage: python analyses_2026-11/scripts/indicator_error_simulation.py [n_draws] [model ...]
-Outputs: analyses_2026-11/results/indicator_error_*.csv
+Usage: python analysis/scripts/indicator_error_simulation.py [n_draws] [model ...]
+Outputs: analysis/results/indicator_error_*.csv
 """
 import json
 import os
@@ -43,7 +43,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from nested_cv import TARGET, paths, search_space  # noqa: E402
 
-OUT = os.path.join(ROOT, "analyses_2026-11", "results")
+OUT = os.path.join(ROOT, "analysis", "results")
 MODELS = ["catboost", "xgboost", "lgbm", "rf", "svm", "lr"]
 TITLES = dict(zip(MODELS, ["CatBoost", "XGBoost", "LGBM", "RF", "SVM", "LR"]))
 PV = "Periventricular_MRI"

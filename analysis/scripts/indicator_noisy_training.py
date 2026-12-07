@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from indicator_error_simulation import MODELS, PV, TITLES, perturb  # noqa: E402
 from indicator_threshold_check import matched_threshold, sens_spec  # noqa: E402
 
-OUT = os.path.join(ROOT, "analyses_2026-11", "results")
+OUT = os.path.join(ROOT, "analysis", "results")
 SETTINGS = [("r=0.2", 0.2), ("r=0.5", 0.5), ("r=0.8", 0.8), ("r=1.0", 1.0),
             ("MSLesSeg/DiceCE", 0.209), ("MSLesSeg/CATMIL", 0.102)]
 
